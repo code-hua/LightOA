@@ -84,12 +84,6 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('@/views/admin/Logs.vue'),
         meta: { title: '操作日志', admin: true },
       },
-      {
-        path: 'admin/settings',
-        name: 'AdminSettings',
-        component: () => import('@/views/admin/Settings.vue'),
-        meta: { title: '系统设置', admin: true },
-      },
     ],
   },
   {

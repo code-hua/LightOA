@@ -1,9 +1,6 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import router from '@/router'
-import { mockRequest } from '@/mock/routes'
-
-const isDev = import.meta.env.DEV
 
 const request = axios.create({
   timeout: 10000
@@ -47,9 +44,6 @@ request.interceptors.response.use(
 )
 
 export function api<T = any>(method: string, url: string, data?: any, params?: any): Promise<{ code: number; data: T; msg: string }> {
-  if (isDev) {
-    return Promise.resolve(mockRequest(method, url, data, params))
-  }
   if (method === 'GET') return request.get(url, { params }) as any
   if (method === 'DELETE') return request.delete(url, { data }) as any
   return request.post(url, data) as any

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useUserStore } from '@/stores/user'
+import { changePassword } from '@/api/contact'
 import { ElMessage } from 'element-plus'
 
 const userStore = useUserStore()
@@ -45,10 +46,15 @@ function handleSaveProfile() {
 async function handleChangePassword() {
   const valid = await passwordFormRef.value?.validate().catch(() => false)
   if (!valid) return
-  ElMessage.success('密码修改成功')
-  passwordForm.oldPassword = ''
-  passwordForm.newPassword = ''
-  passwordForm.confirmPassword = ''
+  try {
+    await changePassword(passwordForm.oldPassword, passwordForm.newPassword)
+    ElMessage.success('密码修改成功')
+    passwordForm.oldPassword = ''
+    passwordForm.newPassword = ''
+    passwordForm.confirmPassword = ''
+  } catch (e: any) {
+    ElMessage.error(e.message)
+  }
 }
 
 function handleSaveNotif() {

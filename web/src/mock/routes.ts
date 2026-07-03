@@ -28,8 +28,8 @@ const mockRoutes: Record<string, (params: any) => any> = {
     currentUser = user
     return ok({ token: 'mock_token_' + user.id, user })
   },
-  'GET /api/user/info': () => ok(getUser()),
-  'POST /api/user/logout': () => { currentUser = null; return ok(null) },
+  'GET /auth/user/info': () => ok(getUser()),
+  'POST /auth/user/logout': () => { currentUser = null; return ok(null) },
   'GET /api/user/list': () => ok(mockDB.users),
   'GET /api/department/list': () => ok(mockDB.departments),
   'GET /api/approval/list': ({ query }) => {
@@ -61,7 +61,7 @@ const mockRoutes: Record<string, (params: any) => any> = {
     const user = getUser()
     return ok(addCalendarEvent({ ...body, creatorId: user.id, creatorName: user.name }))
   },
-  'DELETE /api/calendar/delete': ({ body }) => ok(deleteCalendarEvent(body.id)),
+  'POST /api/calendar/delete': ({ body }) => ok(deleteCalendarEvent(body.id)),
   'GET /api/notification/list': ({ query }) => {
     const user = getUser()
     return ok(getNotifications(user.id, user.departmentId))

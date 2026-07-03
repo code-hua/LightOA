@@ -24,9 +24,11 @@ async function handleLogin() {
   loading.value = true
   try {
     const res = await loginApi(form.username, form.password)
-    localStorage.setItem('sso_token', res.data.token)
-    localStorage.setItem('sso_user', JSON.stringify(res.data.user))
-    userStore.setUser(res.data.user)
+    const { token, nickname, ...rest } = res.data as any
+    const user = { ...rest, name: nickname }
+    localStorage.setItem('sso_token', token)
+    localStorage.setItem('sso_user', JSON.stringify(user))
+    userStore.setUser(user)
     ElMessage.success('登录成功')
     router.push('/dashboard')
   } catch (e: any) {

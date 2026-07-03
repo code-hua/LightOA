@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { getApprovalList, approveApproval } from '@/api/approval'
+import { useUserStore } from '@/stores/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { ApprovalForm } from '@/types'
 
+const userStore = useUserStore()
 const list = ref<ApprovalForm[]>([])
 const loading = ref(false)
 const activeTab = ref('pending')
@@ -21,14 +23,17 @@ const statusMap: Record<string, { label: string; type: string }> = {
 const filteredList = ref<ApprovalForm[]>([])
 
 function filterList() {
-  if (activeTab.value === 'all') filteredList.value = list.value
-  else filteredList.value = list.value.filter(a => a.status === activeTab.value)
+  let result = list.value
+  if (activeTab.value !== 'all') {
+    result = result.filter(a => a.status === activeTab.value)
+  }
+  filteredList.value = result
 }
 
 onMounted(async () => {
   loading.value = true
   try {
-    const res = await getApprovalList()
+    const res = await getApprovalList('approve')
     list.value = res.data
     filterList()
   } finally { loading.value = false }
@@ -48,7 +53,7 @@ async function confirmApproval() {
     ElMessage.success(approvalAction.value === 'approved' ? '已同意' : '已驳回')
     dialogVisible.value = false
     // refresh
-    const res = await getApprovalList()
+    const res = await getApprovalList('approve')
     list.value = res.data
     filterList()
   } catch (e: any) {
@@ -77,12 +82,15 @@ async function confirmApproval() {
             <el-tag size="small">{{ row.typeName }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="content" label="内容摘要">
+        <el-table-column prop="content" label="内容摘要" show-overflow-tooltip>
           <template #default="{ row }">
-            <span v-if="row.type === 'leave'">{{ row.content.leaveType }} · {{ row.content.startTime }} ~ {{ row.content.endTime }}</span>
-            <span v-else-if="row.type === 'reimbursement'">¥{{ row.content.amount }} · {{ row.content.detail }}</span>
-            <span v-else-if="row.type === 'travel'">{{ row.content.destination }} · {{ row.content.startTime }} ~ {{ row.content.endTime }}</span>
-            <span v-else>{{ row.content.reason }}</span>
+            <template v-if="row.content">
+              <span v-if="row.type === 'leave'">{{ row.content.leaveType }} · {{ row.content.startTime }} ~ {{ row.content.endTime }} · {{ row.content.reason }}</span>
+              <span v-else-if="row.type === 'reimbursement'">¥{{ row.content.amount }} · {{ row.content.detail }}</span>
+              <span v-else-if="row.type === 'travel'">{{ row.content.destination }} · {{ row.content.startTime }} ~ {{ row.content.endTime }}</span>
+              <span v-else>{{ row.content.reason }}</span>
+            </template>
+            <span v-else>-</span>
           </template>
         </el-table-column>
         <el-table-column prop="status" label="状态" width="100">
@@ -90,7 +98,7 @@ async function confirmApproval() {
             <el-tag :type="(statusMap[row.status]?.type as any)" size="small">{{ statusMap[row.status]?.label }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="提交时间" width="160" />
+        <el-table-column prop="createTime" label="提交时间" width="180" show-overflow-tooltip />
         <el-table-column label="操作" width="180" fixed="right">
           <template #default="{ row }">
             <template v-if="row.status === 'pending'">
