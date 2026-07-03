@@ -31,8 +31,8 @@ function filterList() {
 onMounted(async () => {
   loading.value = true
   try {
-    const res = await getApprovalList('apply')
-    list.value = res.data
+    const res = await getApprovalList()
+    list.value = res.data.filter((a: ApprovalForm) => a.applicantId === userStore.user?.id)
     filterList()
   } finally { loading.value = false }
 })
@@ -61,15 +61,12 @@ function handleTabChange() { filterList() }
             <el-tag size="small">{{ row.typeName }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="content" label="内容摘要" show-overflow-tooltip>
+        <el-table-column prop="content" label="内容摘要">
           <template #default="{ row }">
-            <template v-if="row.content">
-              <span v-if="row.type === 'leave'">{{ row.content.leaveType }} · {{ row.content.reason }}</span>
-              <span v-else-if="row.type === 'reimbursement'">¥{{ row.content.amount }} · {{ row.content.category }}</span>
-              <span v-else-if="row.type === 'travel'">{{ row.content.destination }} · {{ row.content.reason }}</span>
-              <span v-else>{{ row.content.reason }}</span>
-            </template>
-            <span v-else>-</span>
+            <span v-if="row.type === 'leave'">{{ row.content.leaveType }} · {{ row.content.reason }}</span>
+            <span v-else-if="row.type === 'reimbursement'">¥{{ row.content.amount }} · {{ row.content.category }}</span>
+            <span v-else-if="row.type === 'travel'">{{ row.content.destination }} · {{ row.content.reason }}</span>
+            <span v-else>{{ row.content.reason }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="approverName" label="审批人" width="100" />
@@ -85,7 +82,7 @@ function handleTabChange() { filterList() }
             {{ row.approvalComment || '-' }}
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="提交时间" width="180" show-overflow-tooltip />
+        <el-table-column prop="createTime" label="提交时间" width="160" />
       </el-table>
     </el-card>
   </div>

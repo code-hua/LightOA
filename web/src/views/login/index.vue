@@ -24,11 +24,9 @@ async function handleLogin() {
   loading.value = true
   try {
     const res = await loginApi(form.username, form.password)
-    const { token, nickname, ...rest } = res.data as any
-    const user = { ...rest, name: nickname }
-    localStorage.setItem('sso_token', token)
-    localStorage.setItem('sso_user', JSON.stringify(user))
-    userStore.setUser(user)
+    localStorage.setItem('sso_token', res.data.token)
+    localStorage.setItem('sso_user', JSON.stringify(res.data.user))
+    userStore.setUser(res.data.user)
     ElMessage.success('登录成功')
     router.push('/dashboard')
   } catch (e: any) {
@@ -90,7 +88,7 @@ async function handleLogin() {
 
         <div class="demo-accounts">
           <p>测试账号：</p>
-          <el-tag size="small" @click="form.username = 'admin'; form.password = '123qwe'">管理员 admin</el-tag>
+          <el-tag size="small" @click="form.username = 'admin'; form.password = 'admin123'">管理员 admin</el-tag>
           <el-tag size="small" type="success" @click="form.username = 'zhangsan'; form.password = '123456'">主管 zhangsan</el-tag>
           <el-tag size="small" type="info" @click="form.username = 'lisi'; form.password = '123456'">员工 lisi</el-tag>
         </div>

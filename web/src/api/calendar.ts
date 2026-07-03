@@ -10,5 +10,5 @@ export function createCalendarEvent(data: any) {
 }
 
 export function deleteCalendarEvent(id: number) {
-  return api('POST', '/api/calendar/delete', { id })
+  return api('DELETE', '/api/calendar/delete', { id })
 }

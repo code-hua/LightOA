@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { logoutApi } from '@/api/auth'
-import { getNotificationList } from '@/api/notification'
 import { ElMessage } from 'element-plus'
 
 const route = useRoute()
@@ -12,21 +11,6 @@ const userStore = useUserStore()
 
 const collapsed = ref(false)
 const activeMenu = ref('')
-const unreadCount = ref(0)
-
-async function fetchUnreadCount() {
-  try {
-    const res = await getNotificationList()
-    unreadCount.value = res.data.filter((n: any) => !n.isRead).length
-  } catch {}
-}
-
-onMounted(() => { fetchUnreadCount() })
-
-watch(() => route.path, (p) => {
-  activeMenu.value = p
-  if (p.includes('/notification')) fetchUnreadCount()
-})
 
 watch(() => route.path, (p) => { activeMenu.value = p }, { immediate: true })
 
@@ -47,6 +31,7 @@ const menuItems = computed(() => {
       { path: '/admin/users', title: '用户管理' },
       { path: '/admin/departments', title: '部门管理' },
       { path: '/admin/logs', title: '操作日志' },
+      { path: '/admin/settings', title: '系统设置' },
     ]})
   }
   return items
@@ -129,7 +114,7 @@ function isActive(item: any): boolean {
         </div>
 
         <div class="header-right">
-          <el-badge :value="unreadCount" :max="99" :hidden="unreadCount === 0" class="notify-badge">
+          <el-badge :value="3" :max="99" class="notify-badge">
             <el-icon size="20" class="header-icon" @click="router.push('/notification')"><Bell /></el-icon>
           </el-badge>
 

@@ -1,17 +1,12 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { createApproval } from '@/api/approval'
-import { getUserList } from '@/api/contact'
-import { useUserStore } from '@/stores/user'
 import type { ApprovalType } from '@/types'
-import type { User } from '@/types'
 
 const router = useRouter()
-const userStore = useUserStore()
 const loading = ref(false)
-const userList = ref<User[]>([])
 
 const form = reactive({
   type: '' as ApprovalType | '',
@@ -23,7 +18,6 @@ const form = reactive({
   category: '',
   detail: '',
   destination: '',
-  approverId: null as number | null,
 })
 
 const approvalTypes = [
@@ -39,48 +33,24 @@ const typeNames: Record<string, string> = {
 
 const leaveTypes = ['事假', '病假', '年假', '婚假', '产假', '其他']
 
-const approverOptions = ref<User[]>([])
-
-onMounted(async () => {
-  try {
-    const res = await getUserList()
-    userList.value = res.data
-    approverOptions.value = userList.value.filter(u => u.id !== userStore.user?.id)
-    // 默认选中上次选择的审批人
-    const lastId = localStorage.getItem('last_approver_id')
-    if (lastId && approverOptions.value.some(u => u.id === Number(lastId))) {
-      form.approverId = Number(lastId)
-    }
-  } catch {}
-})
-
-function fmtDate(d: any): string {
-  if (!d) return ''
-  const date = new Date(d)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
-}
-
 async function handleSubmit() {
   if (!form.type) { ElMessage.warning('请选择审批类型'); return }
-  if (!form.approverId) { ElMessage.warning('请选择审批人'); return }
   if (!form.reason && !form.detail) { ElMessage.warning('请填写事由'); return }
 
   let content: Record<string, any> = {}
   if (form.type === 'leave') {
-    content = { leaveType: form.leaveType, startTime: fmtDate(form.startTime), endTime: fmtDate(form.endTime), reason: form.reason }
+    content = { leaveType: form.leaveType, startTime: form.startTime, endTime: form.endTime, reason: form.reason }
   } else if (form.type === 'reimbursement') {
     content = { amount: form.amount, category: form.category, detail: form.detail }
   } else if (form.type === 'travel') {
-    content = { destination: form.destination, startTime: fmtDate(form.startTime), endTime: fmtDate(form.endTime), reason: form.reason }
+    content = { destination: form.destination, startTime: form.startTime, endTime: form.endTime, reason: form.reason }
   } else {
     content = { reason: form.reason }
   }
 
   loading.value = true
   try {
-    await createApproval({ type: form.type, typeName: typeNames[form.type], content, approverId: form.approverId, ccList: [] })
-    localStorage.setItem('last_approver_id', String(form.approverId))
+    await createApproval({ type: form.type, typeName: typeNames[form.type], content, ccList: [] })
     ElMessage.success('审批单已提交')
     router.push('/approval/my-apply')
   } catch (e: any) {
@@ -110,17 +80,6 @@ async function handleSubmit() {
               <span>{{ t.label }}</span>
             </div>
           </div>
-        </el-form-item>
-
-        <el-form-item label="审批人" required>
-          <el-select v-model="form.approverId" placeholder="请选择审批人" style="width: 100%">
-            <el-option
-              v-for="u in approverOptions"
-              :key="u.id"
-              :label="`${u.name} - ${u.departmentName} ${u.position}`"
-              :value="u.id"
-            />
-          </el-select>
         </el-form-item>
 
         <!-- 请假表单 -->
