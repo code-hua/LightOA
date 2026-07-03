@@ -4,11 +4,13 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.stack.api.entity.Approval;
+import com.stack.api.entity.Department;
 import com.stack.api.entity.User;
 import com.stack.api.pojo.ApprovalApproveVo;
 import com.stack.api.pojo.ApprovalCreateVo;
 import com.stack.api.pojo.Result;
 import com.stack.api.service.IApprovalService;
+import com.stack.api.service.IDepartmentService;
 import com.stack.api.service.IUserService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -30,6 +32,9 @@ public class ApprovalController {
 
     @Autowired
     private IUserService userService;
+
+    @Autowired
+    private IDepartmentService departmentService;
 
     @ApiOperation("审批列表")
     @GetMapping("/list")
@@ -82,7 +87,8 @@ public class ApprovalController {
         approval.setApplicantId(user.getId());
         approval.setApplicantName(user.getNickname());
         if (user.getDepartmentId() != null) {
-            approval.setDepartmentName(user.getDepartmentId() > 0 ? "部门" + user.getDepartmentId() : "总经办");
+            Department dept = departmentService.getById(user.getDepartmentId());
+            approval.setDepartmentName(dept != null ? dept.getName() : "");
         }
         approval.setContent(JSON.toJSONString(vo.getContent()));
         approval.setStatus("pending");
