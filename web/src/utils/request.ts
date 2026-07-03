@@ -1,6 +1,9 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import router from '@/router'
+import { mockRequest } from '@/mock/routes'
+
+const isDev = import.meta.env.DEV
 
 const request = axios.create({
   timeout: 10000
@@ -18,7 +21,7 @@ function handle401(msg?: string) {
   localStorage.removeItem('sso_token')
   localStorage.removeItem('sso_user')
   ElMessage.error(msg || '登录已过期，请重新登录')
-  router.push('/home')
+  router.push('/login')
 }
 
 request.interceptors.response.use(
@@ -42,5 +45,14 @@ request.interceptors.response.use(
     return Promise.reject(error)
   }
 )
+
+export function api<T = any>(method: string, url: string, data?: any, params?: any): Promise<{ code: number; data: T; msg: string }> {
+  if (isDev) {
+    return Promise.resolve(mockRequest(method, url, data, params))
+  }
+  if (method === 'GET') return request.get(url, { params }) as any
+  if (method === 'DELETE') return request.delete(url, { data }) as any
+  return request.post(url, data) as any
+}
 
 export default request

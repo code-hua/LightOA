@@ -1,0 +1,24 @@
+:root {
+  --primary-color: #409EFF;
+  --primary-light: #ECF5FF;
+  --primary-dark: #337ECC;
+  --success-color: #67C23A;
+  --warning-color: #E6A23C;
+  --danger-color: #F56C6C;
+  --info-color: #909399;
+
+  --sidebar-bg: #1d1e4b;
+  --sidebar-hover: #2d2e6b;
+  --sidebar-active: #409EFF;
+  --sidebar-width: 220px;
+  --sidebar-collapsed-width: 64px;
+
+  --header-height: 56px;
+  --bg-color: #f5f7fa;
+  --card-bg: #ffffff;
+  --border-color: #ebeef5;
+  --text-primary: #303133;
+  --text-regular: #606266;
+  --text-secondary: #909399;
+  --text-placeholder: #C0C4CC;
+}
