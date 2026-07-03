@@ -1,0 +1,81 @@
+server:
+  port: 32001
+
+spring:
+  application:
+    name: backend_code
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 100MB
+  datasource:
+    url: jdbc:mysql://localhost:3306/odata?characterEncoding=utf-8&useSSL=false
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000  # 获取连接最大等待时间（毫秒）
+      time-between-eviction-runs-millis: 60000  # 检测空闲连接的间隔
+      min-evictable-idle-time-millis: 300000    # 连接最小空闲时间，超时会被回收
+      validation-query: SELECT 1                # 检测连接是否有效的 SQL
+      test-while-idle: true                     # 空闲时检测
+
+mybatis-plus:
+  global-config:
+    db-config:
+      id-type: auto
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+sa-token:
+  token-name: token
+  timeout: 1296000
+  activity-timeout: -1
+  is-concurrent: true
+  is-share: false
+  token-style: simple-uuid
+  is-log: false
+
+file:
+  uploadPath: D:/project/xlh/data/
+  returnPath: /res/preview/
+
+logging:
+  level:
+    root: info
+  file:
+    name: /var/dlsh/log/server.log
+  logback:
+    rollingpolicy:
+      max-file-size: 1MB
+      file-name-pattern: /var/dlsh/log/%d{yyyy-MM-dd}/server.%d{yyyy-MM-dd}.%i.log
+
+knife4j:
+  enable: true
+  openapi:
+    title: backend-code接口文档
+    description: "接口文档"
+    email: xxx@test.com
+    concat: Code
+    url:
+    version: 1.0.0
+    license:
+    license-url:
+    terms-of-service-url:
+    group:
+      pro:
+        group-name: Code
+        api-rule: package
+        api-rule-resources:
+          - com.stack.api.controller
+
