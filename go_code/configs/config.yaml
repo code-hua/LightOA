@@ -1,0 +1,27 @@
+server:
+  port: 32001
+  mode: debug
+
+database:
+  host: 127.0.0.1
+  port: 3306
+  user: root
+  password: "123456"
+  dbname: gotest
+  charset: utf8mb4
+
+jwt:
+  secret: your-secret-key-change-in-production
+  expire: 24
+
+ratelimit:
+  rate: 100
+  burst: 200
+
+upload:
+  max_size: 10
+  save_path: ./uploads
+
+log:
+  level: debug
+  output: stdout
