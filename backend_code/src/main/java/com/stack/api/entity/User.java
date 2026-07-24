@@ -36,6 +36,10 @@ public class User implements Serializable {
 
     private Integer status;
 
+    private Integer hasFace;
+
+    private String faceEmbedding;
+
     private Long createTime;
 
     private Long updateTime;

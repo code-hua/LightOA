@@ -71,7 +71,7 @@ function isActive(item: any): boolean {
   <div class="layout" :class="{ collapsed }">
     <!-- 侧边栏 -->
     <aside class="sidebar">
-      <div class="sidebar-header">
+      <div class="sidebar-header" style="cursor: pointer" @click="router.push('/dashboard')">
         <span class="logo-icon">⚡</span>
         <span v-if="!collapsed" class="logo-text">LightOA</span>
       </div>

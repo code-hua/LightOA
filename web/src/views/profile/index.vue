@@ -3,6 +3,7 @@ import { reactive, ref } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { changePassword } from '@/api/contact'
 import { ElMessage } from 'element-plus'
+import FaceRegister from '@/components/FaceRegister.vue'
 
 const userStore = useUserStore()
 const activeTab = ref('profile')
@@ -67,7 +68,7 @@ function handleSaveNotif() {
     <h2 class="page-title">个人设置</h2>
 
     <el-card shadow="never">
-      <el-tabs v-model="activeTab" tab-position="left" style="height: 420px">
+      <el-tabs v-model="activeTab" tab-position="left" style="height: 520px">
         <!-- 个人信息 -->
         <el-tab-pane label="个人信息" name="profile">
           <div class="tab-content">
@@ -115,6 +116,13 @@ function handleSaveNotif() {
                 <el-button type="primary" @click="handleChangePassword">修改密码</el-button>
               </el-form-item>
             </el-form>
+          </div>
+        </el-tab-pane>
+
+        <!-- 人脸注册 -->
+        <el-tab-pane label="人脸识别" name="face">
+          <div class="tab-content">
+            <FaceRegister />
           </div>
         </el-tab-pane>
 

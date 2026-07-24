@@ -17,6 +17,7 @@
     "@element-plus/icons-vue": "^2.3.2",
     "axios": "^1.18.0",
     "element-plus": "^2.14.2",
+    "face-api.js": "^0.22.2",
     "pinia": "^3.0.4",
     "vue": "^3.5.38",
     "vue-router": "^5.1.0"

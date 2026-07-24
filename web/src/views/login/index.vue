@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/user'
 import { loginApi } from '@/api/auth'
+import FaceLogin from '@/components/FaceLogin.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -11,6 +12,7 @@ const userStore = useUserStore()
 const form = reactive({ username: '', password: '' })
 const loading = ref(false)
 const formRef = ref()
+const loginMode = ref<'password' | 'face'>('password')
 
 const rules = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
@@ -73,27 +75,50 @@ async function handleLogin() {
 
     <div class="login-right">
       <div class="login-box">
-        <h2>登录</h2>
-        <p class="subtitle">请输入账号密码登录系统</p>
-
-        <el-form ref="formRef" :model="form" :rules="rules" @keyup.enter="handleLogin">
-          <el-form-item prop="username">
-            <el-input v-model="form.username" placeholder="用户名" size="large" prefix-icon="User" />
-          </el-form-item>
-          <el-form-item prop="password">
-            <el-input v-model="form.password" type="password" placeholder="密码" size="large" prefix-icon="Lock" show-password />
-          </el-form-item>
-          <el-button type="primary" size="large" :loading="loading" style="width: 100%" @click="handleLogin">
-            登 录
-          </el-button>
-        </el-form>
-
-        <div class="demo-accounts">
-          <p>测试账号：</p>
-          <el-tag size="small" @click="form.username = 'admin'; form.password = '123qwe'">管理员 admin</el-tag>
-          <el-tag size="small" type="success" @click="form.username = 'zhangsan'; form.password = '123456'">主管 zhangsan</el-tag>
-          <el-tag size="small" type="info" @click="form.username = 'lisi'; form.password = '123456'">员工 lisi</el-tag>
+        <div class="login-tabs">
+          <div 
+            class="tab-item" 
+            :class="{ active: loginMode === 'password' }"
+            @click="loginMode = 'password'"
+          >
+            密码登录
+          </div>
+          <div 
+            class="tab-item" 
+            :class="{ active: loginMode === 'face' }"
+            @click="loginMode = 'face'"
+          >
+            人脸识别
+          </div>
         </div>
+
+        <template v-if="loginMode === 'password'">
+          <h2>登录</h2>
+          <p class="subtitle">请输入账号密码登录系统</p>
+
+          <el-form ref="formRef" :model="form" :rules="rules" @keyup.enter="handleLogin">
+            <el-form-item prop="username">
+              <el-input v-model="form.username" placeholder="用户名" size="large" prefix-icon="User" />
+            </el-form-item>
+            <el-form-item prop="password">
+              <el-input v-model="form.password" type="password" placeholder="密码" size="large" prefix-icon="Lock" show-password />
+            </el-form-item>
+            <el-button type="primary" size="large" :loading="loading" style="width: 100%" @click="handleLogin">
+              登 录
+            </el-button>
+          </el-form>
+
+          <div class="demo-accounts">
+            <p>测试账号：</p>
+            <el-tag size="small" @click="form.username = 'admin'; form.password = '123qwe'">管理员 admin</el-tag>
+            <el-tag size="small" type="success" @click="form.username = 'zhangsan'; form.password = '123456'">主管 zhangsan</el-tag>
+            <el-tag size="small" type="info" @click="form.username = 'lisi'; form.password = '123456'">员工 lisi</el-tag>
+          </div>
+        </template>
+
+        <template v-else>
+          <FaceLogin />
+        </template>
       </div>
     </div>
   </div>
@@ -170,6 +195,27 @@ async function handleLogin() {
 
 .login-box {
   width: 340px;
+}
+
+.login-tabs {
+  display: flex;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 12px 0;
+  cursor: pointer;
+  color: #909399;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+
+.tab-item.active {
+  color: #409EFF;
+  border-bottom: 2px solid #409EFF;
 }
 
 .login-box h2 {

@@ -7,6 +7,8 @@ import com.stack.api.mapper.UserMapper;
 import com.stack.api.service.IUserService;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IUserService {
 
@@ -15,5 +17,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         QueryWrapper<User> wrapper = new QueryWrapper<>();
         wrapper.eq("username", username);
         return baseMapper.selectOne(wrapper);
+    }
+
+    @Override
+    public List<User> findAllUsers() {
+        return baseMapper.selectList(null);
     }
 }

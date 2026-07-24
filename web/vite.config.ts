@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       host: '0.0.0.0',
-      port: 33001,
+      port: 4200,
       open: false,
       cors: true,
       allowedHosts: true,
